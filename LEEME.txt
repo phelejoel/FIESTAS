@@ -1,0 +1,4 @@
+1. Descomprime TODO y abre index.html (necesita internet para las librerías).
+2. Tus fotos están en img/ y tu canción en audio/musica.mp3 (botón 💿).
+3. Probar la celebración de Año Nuevo: abre index.html?probar (cuenta de 10 segundos).
+4. Si subes solo index.html, funciona con fotos de ejemplo.

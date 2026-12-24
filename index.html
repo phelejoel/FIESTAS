@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felices Fiestas | Computación</title>
+<link rel="icon" type="image/png" href="img/icono.png">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Poppins,system-ui,sans-serif;color:#fff8e7;background:#12040a;text-align:center;overflow-x:hidden}
+#fondo,#efectos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fondo{z-index:1;opacity:.8}#efectos{z-index:20}
+
+/* Menú fijo con desenfoque */
+header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px;background:#0006;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #f4cf6a44}
+header img{width:34px;height:34px;object-fit:contain}
+header a{color:#fff8e7;text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:20px}
+header a.activa{background:linear-gradient(#ffe9a6,#d4a22f);color:#3b1c02}
+button{font:600 .9rem Poppins,system-ui,sans-serif;color:inherit;background:#ffffff1c;border:1px solid #f4cf6a99;border-radius:30px;padding:8px 18px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px #f4cf6a55}
+button:disabled{opacity:.4;cursor:not-allowed}
+header button{padding:5px 11px}
+button.activo{background:#d4a22f;color:#2b1500}
+
+/* Secciones: cada una con su ambiente */
+section{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:100px 16px 30px;overflow:hidden}
+#navidad{background:radial-gradient(circle at 50% 30%,#a3172b,#3d0712 55%,#12040a)}
+#anio{background:linear-gradient(#12040a,#141c46 30%,#070b1f 75%,#06140f)}
+#recuerdos{background:linear-gradient(#06140f,#0f5a41 40%,#06382a 75%,#1b1035)}
+#retos{background:linear-gradient(#1b1035,#47257d 45%,#1b1035 80%,#0a2540)}
+#pistas{background:radial-gradient(circle at 50% 40%,#14558a,#0a2540 60%,#050f1d)}
+.contenido{position:relative;z-index:2;width:min(980px,100%);display:flex;flex-direction:column;align-items:center;gap:14px}
+h1,h2{line-height:1.2;padding:0 8px;background:linear-gradient(90deg,#ffd76a,#ff4d5a,#fff1b5,#ffd76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 6s linear infinite}
+h1{font:400 clamp(3rem,11vw,6rem)/1.2 'Great Vibes',cursive}
+h2{font-size:clamp(1.8rem,6vw,3.2rem);font-weight:800}
+@keyframes brillo{to{background-position:300% 0}}
+p{max-width:60ch}
+.fila{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
+/* Navidad: árbol más pequeño */
+#arbol{width:min(360px,90vw);height:clamp(240px,40vh,380px);touch-action:pan-y;cursor:grab}
+#arbol canvas{display:block}
+
+/* Año Nuevo */
+.reloj{display:flex;gap:clamp(6px,2vw,16px)}
+.reloj div{width:clamp(70px,19vw,130px);padding:14px 0;border-radius:18px;background:#ffffff14;border:1px solid #f4cf6a66;backdrop-filter:blur(8px)}
+.reloj b{display:block;font-size:clamp(1.7rem,7vw,3.4rem);font-variant-numeric:tabular-nums}
+.reloj span{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:#ffe9a6}
+#mensaje2027{font-size:clamp(2.6rem,11vw,6rem);font-weight:800}
+[hidden]{display:none!important}
+
+/* Carrusel 3D */
+.escenario{width:100%;height:calc(var(--w)*1.5);perspective:1100px;touch-action:pan-y;--w:clamp(105px,25vw,210px)}
+.anillo{position:relative;width:var(--w);height:var(--w);margin:calc(var(--w)*.25) auto;transform-style:preserve-3d}
+.anillo figure{position:absolute;inset:0;border:3px solid #d4a22f;border-radius:14px;overflow:hidden;background:#140b16;cursor:pointer}
+.anillo img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#visor{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000d;padding:20px;cursor:zoom-out}
+#visor img{max-width:100%;max-height:80vh;border:4px solid #d4a22f;border-radius:16px}
+
+/* Retos (glassmorphism) */
+.barra{width:min(520px,100%);height:12px;border-radius:9px;background:#fff2;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd76a,#7cff9b);transition:width .6s}
+.tarjetas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+.tarjeta{display:flex;flex-direction:column;gap:8px;align-items:center;padding:18px 12px;border-radius:20px;background:#ffffff17;border:1px solid #ffffff40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tarjeta h3{font-size:1rem;color:#ffd76a}.tarjeta p{font-size:.82rem;flex:1}
+.tarjeta.hecho{background:#1f9d5555;border-color:#7cff9b}
+.invita{background:#fff3cd;color:#3b2500;border-radius:14px;padding:10px 16px;font-size:.85rem}
+@media(max-width:800px){.tarjetas{grid-template-columns:repeat(2,1fr)}}
+
+/* Pistas */
+#botonesPistas button.hecha{background:#1f9d55}
+#texto{width:min(620px,100%);min-height:130px;padding:20px;border-radius:18px;background:#0b1020cc;border:1px solid #d4a22f;font:1.05rem/1.6 Consolas,monospace;color:#9ff0b0}
+#secreto{font:400 clamp(2.4rem,8vw,4.5rem)/1.3 'Great Vibes',cursive;color:#ffd76a;text-shadow:0 0 24px #ff9d00}
+footer{position:absolute;bottom:6px;left:0;right:0;font-size:.75rem;opacity:.8}
+@media(max-width:600px){header a{font-size:.72rem;padding:5px 7px}header img{display:none}section{padding-top:110px}.tarjeta{padding:12px 8px}}
+</style>
+</head>
+<body>
+<canvas id="efectos"></canvas>
+<div id="fondo"></div>
+
+<header>
+  <img src="img/logo.png" alt="CETPRO" onerror="this.remove()">
+  <a href="#navidad">🎄 Navidad</a><a href="#anio">🥂 2027</a><a href="#recuerdos">📸 Recuerdos</a><a href="#retos">🏆 Retos</a><a href="#pistas">💡 Pistas</a>
+  <button id="btnMusica" title="Música de cada sección">🎵</button>
+  <button id="btnCancion" title="Mi canción">💿</button>
+</header>
+
+<main>
+<section id="navidad"><div class="contenido">
+  <h1 id="titulo">Feliz Navidad</h1>
+  <p>Que estas fiestas llenen tu hogar de paz, salud y alegría junto a quienes más quieres.</p>
+  <div id="arbol" aria-label="Árbol de Navidad 3D"></div>
+  <button id="btnLuces">💡 Encender luces</button>
+</div></section>
+
+<section id="anio"><div class="contenido">
+  <h2>Año Nuevo 2027</h2>
+  <p>Que este 2027 les traiga salud, amor, trabajo y muchos sueños cumplidos.</p>
+  <div class="reloj" id="reloj">
+    <div><b>00</b><span>Días</span></div><div><b>00</b><span>Horas</span></div><div><b>00</b><span>Min</span></div><div><b>00</b><span>Seg</span></div>
+  </div>
+  <h2 id="mensaje2027" hidden>¡FELIZ 2027!</h2>
+  <div class="fila"><button id="btnSonido">🔊 Activar sonido</button><button id="btnLanzar">🎆 Lanzar fuegos</button></div>
+</div></section>
+
+<section id="recuerdos"><div class="contenido">
+  <h2>Recuerdos</h2>
+  <div class="escenario" id="escenario"><div class="anillo" id="anillo"></div></div>
+  <p>Nuestros mejores momentos</p>
+  <div class="fila"><button id="btnAnt">❮ Anterior</button><button id="btnSig">Siguiente ❯</button></div>
+</div></section>
+
+<section id="retos"><div class="contenido">
+  <h2>Retos</h2>
+  <p id="progreso" aria-live="polite"></p>
+  <div class="barra"><i id="relleno"></i></div>
+  <div class="tarjetas" id="tarjetas"></div>
+  <div class="invita"><b>🎉 Reto de programación: crea tu propia página</b><br>Si lo cumples, estás invitado al Compartir: martes 29 de diciembre, 10:00 a. m., Auditorio del CETPRO. ¡Habrá premios!</div>
+  <button id="btnReiniciar">↺ Reiniciar retos</button>
+</div></section>
+
+<section id="pistas"><div class="contenido">
+  <h2>Búsqueda del tesoro</h2>
+  <p>Abre las pistas en orden. Cada una desbloquea la siguiente.</p>
+  <div class="fila" id="botonesPistas"></div>
+  <div id="texto"><span id="escrito">Pulsa la pista 1 para empezar…</span></div>
+  <div id="secreto" hidden>El mejor regalo eres tú</div>
+</div>
+<footer>© 2026 Joel Phele Rojas. Derechos de autor reservados.</footer>
+</section>
+</main>
+
+<div id="visor"><img alt=""><p></p></div>
+<audio id="cancion" src="audio/musica.mp3" loop preload="none"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const azar = (a, b) => Math.random() * (b - a) + a;
+let seccion = 'navidad';
+// Confetti seguro: si el CDN falla, la página sigue funcionando
+const celebrar = (opciones = {}) => window.confetti && confetti({ particleCount: 120, spread: 90, origin: { y: .65 }, zIndex: 50, ...opciones });
+
+// ───────── Sonido y música con Web Audio ─────────
+class AudioEngine {
+  constructor() {
+    this.ctx = null; this.musica = false; this.paso = 0;
+    // Notas MIDI por sección (0 = silencio)
+    this.temas = {
+      navidad:   [76,76,76,0,76,76,76,0,76,79,72,74,76,0,0,0],           // Jingle Bells
+      anio:      [67,72,0,72,72,76,74,0,72,74,76,72,72,76,79,81],        // Auld Lang Syne
+      recuerdos: [67,69,67,64,0,0,67,69,67,64,0,0,74,74,71,0,72,72,67,0],// Noche de Paz
+      retos:     [60,64,67,72,67,64,62,65,69,74,69,65],                  // Arpegio alegre
+      pistas:    [57,0,60,0,64,0,63,0,57,0,59,0,56,0,0,0]                // Misterio
+    };
+  }
+  iniciar() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    this.ctx ||= new AC();
+    this.ctx.resume();
+    return true;
+  }
+  tono(f, dur = .3, vol = .12, tipo = 'sine', retraso = 0, fFinal = f) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + retraso, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = tipo;
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(fFinal, t + dur);
+    g.gain.setValueAtTime(.001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .02);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  campanas() { [1318, 1568, 2093, 1568, 2637].forEach((f, i) => { this.tono(f, .9, .1, 'sine', i * .16); this.tono(f * 2.76, .4, .025, 'sine', i * .16); }); }
+  ding() { this.tono(1760, .7, .18); this.tono(2640, .5, .06); }
+  desbloqueo() { [523, 659, 784, 1047].forEach((f, i) => this.tono(f, .2, .1, 'triangle', i * .08)); }
+  hum() { this.tono(120, .5, .1); }
+  boom() { this.tono(90, .8, .3, 'sine', 0, 28); }
+  alternarMusica() {
+    if (!this.iniciar()) return false;
+    this.musica = !this.musica;
+    clearInterval(this.reloj);
+    if (this.musica) this.reloj = setInterval(() => {
+      if (document.hidden) return;
+      const notas = this.temas[seccion], n = notas[this.paso++ % notas.length];
+      if (n) this.tono(440 * 2 ** ((n - 69) / 12), .45, .06, 'triangle');
+    }, 320);
+    return this.musica;
+  }
+}
+
+// ───────── Nieve, copos al hacer clic y estela del mouse ─────────
+class SnowSystem {
+  constructor() {
+    this.copos = Array.from({ length: innerWidth < 600 ? 70 : 140 }, () => this.crear(azar(0, innerWidth), azar(0, innerHeight)));
+    this.extra = []; this.estela = [];
+    addEventListener('pointermove', e => this.rastro(e.clientX, e.clientY, 2));
+    addEventListener('pointerdown', e => {
+      this.rastro(e.clientX, e.clientY, 12);
+      if (seccion === 'navidad') for (let i = 0; i < 18; i++) this.extra.push(this.crear(e.clientX + azar(-40, 40), e.clientY + azar(-30, 30)));
+      this.extra.splice(0, this.extra.length - 200);
+    });
+  }
+  crear(x, y) { return { x, y, r: azar(1, 3.8), v: azar(.5, 1.8), f: azar(0, 7) }; }
+  rastro(x, y, n) {
+    for (let i = 0; i < n && this.estela.length < 150; i++) this.estela.push({ x, y, vx: azar(-1.5, 1.5), vy: azar(-1.5, 1.5), a: 1 });
+  }
+  dibujar(g, ms) {
+    if (seccion === 'navidad') {
+      g.fillStyle = '#fff'; g.globalAlpha = .85;
+      [...this.copos, ...this.extra].forEach(c => {
+        c.y += c.v; c.x += Math.sin(ms / 900 + c.f) * .4;
+        g.beginPath(); g.arc(c.x, c.y, c.r, 0, 7); g.fill();
+      });
+      this.copos.forEach(c => { if (c.y > innerHeight) { c.y = -5; c.x = azar(0, innerWidth); } });
+      this.extra = this.extra.filter(c => c.y < innerHeight);
+    }
+    g.fillStyle = '#ffd76a';
+    this.estela = this.estela.filter(p => {
+      p.x += p.vx; p.y += p.vy; p.a -= .025;
+      g.globalAlpha = Math.max(p.a, 0); g.fillRect(p.x, p.y, 3, 3);
+      return p.a > 0;
+    });
+    g.globalAlpha = 1;
+  }
+}
+
+// ───────── Fuegos artificiales con física ─────────
+class Particle {
+  constructor(x, y, vx, vy, color, { vida = 90, gravedad = .05, freno = .97 } = {}) {
+    Object.assign(this, { x, y, vx, vy, color, vida, max: vida, gravedad, freno, rastro: [] });
+  }
+  actualizar() {
+    this.rastro.push([this.x, this.y]);
+    if (this.rastro.length > 4) this.rastro.shift();
+    this.vx *= this.freno; this.vy = this.vy * this.freno + this.gravedad;
+    this.x += this.vx; this.y += this.vy;
+    return --this.vida > 0;
+  }
+  dibujar(g) {
+    const [ax, ay] = this.rastro[0];
+    g.globalAlpha = Math.max(this.vida / this.max, 0); g.strokeStyle = this.color;
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(this.x, this.y); g.stroke();
+  }
+}
+class Rocket {
+  constructor(x, meta, tipo) {
+    this.x = x; this.y = innerHeight; this.meta = meta; this.tipo = tipo;
+    this.vy = -Math.sqrt(2 * .15 * (innerHeight - meta)); // velocidad justa para llegar a la meta
+  }
+  actualizar() { this.y += this.vy; this.vy += .15; return this.vy < -.5 && this.y > this.meta; }
+}
+class FireworksEngine {
+  constructor(audio) { this.audio = audio; this.cohetes = []; this.particulas = []; this.sonido = false; this.ultimo = 0; }
+  lanzar(x = azar(.1, .9) * innerWidth, meta = azar(.15, .42) * innerHeight) {
+    if (this.cohetes.length >= 12) return;
+    const tipos = ['anillos', 'anillos', 'corazon', 'sauce'];
+    this.cohetes.push(new Rocket(x, meta, tipos[Math.floor(Math.random() * tipos.length)]));
+    if (this.sonido) this.audio.hum();
+  }
+  explotar({ x, y, tipo }) {
+    if (this.sonido) this.audio.boom();
+    const tinte = azar(0, 360), color = d => `hsl(${tinte + d} 100% 68%)`;
+    const añadir = (vx, vy, c, o) => { if (this.particulas.length < 1600) this.particulas.push(new Particle(x, y, vx, vy, c, o)); };
+    if (tipo === 'anillos') {            // Tres anillos concéntricos
+      [[2.5, 36, 0], [4.5, 54, 45], [6.5, 72, 190]].forEach(([v, n, d]) => {
+        for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; añadir(Math.cos(a) * v, Math.sin(a) * v, color(d)); }
+      });
+    } else if (tipo === 'corazon') {
+      for (let i = 0; i < 90; i++) {
+        const t = i / 90 * Math.PI * 2;
+        añadir(16 * Math.sin(t) ** 3 * .28, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .28, '#ff6b9d', { gravedad: .025 });
+      }
+    } else {                             // Sauce llorón: cae lento y dura más
+      for (let i = 0; i < 100; i++) { const a = azar(0, Math.PI * 2), v = azar(1, 5); añadir(Math.cos(a) * v, Math.sin(a) * v, '#ffd76a', { vida: azar(120, 170), gravedad: .065, freno: .96 }); }
+    }
+  }
+  dibujar(g, ms) {
+    if (seccion === 'anio' && ms - this.ultimo > 1100) { this.ultimo = ms; this.lanzar(); }
+    g.lineWidth = 2.2; g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
+    this.cohetes = this.cohetes.filter(c => {
+      if (!c.actualizar()) { this.explotar(c); return false; }
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(c.x, c.y, 2.5, 0, 7); g.fill();
+      this.particulas.push(new Particle(c.x, c.y, azar(-.5, .5), azar(1, 2), '#ffd76a', { vida: 22 }));
+      return true;
+    });
+    this.particulas = this.particulas.filter(p => { const viva = p.actualizar(); p.dibujar(g); return viva; });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  limpiar() { this.cohetes = []; this.particulas = []; }
+}
+
+// ───────── Cuenta regresiva ─────────
+class CountdownTimer {
+  constructor(fecha, alLlegar) {
+    this.meta = fecha.getTime(); this.alLlegar = alLlegar; this.celdas = $$('#reloj b');
+    this.actualizar();
+    this.id = setInterval(() => this.actualizar(), 250);
+  }
+  actualizar() {
+    const s = Math.max(0, Math.ceil((this.meta - Date.now()) / 1000));
+    [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60].forEach((v, i) => this.celdas[i].textContent = String(Math.floor(v)).padStart(2, '0'));
+    if (!s && !this.terminado) {
+      this.terminado = true;
+      setTimeout(() => { clearInterval(this.id); this.alLlegar(); });
+    }
+  }
+}
+
+// ───────── Carrusel 3D de recuerdos ─────────
+class MemoryCarousel {
+  constructor() {
+    const fotos = [['santa-reno', '¡Santa ya llegó!'], ['foto1', 'Unidos en familia'], ['foto2', 'Magia y esperanza'], ['foto3', 'Aprender juntos'],
+                   ['foto4', 'Compañerismo'], ['foto5', 'Metas cumplidas'], ['foto6', 'Nuevas metas'], ['foto7', 'Brindemos por el futuro']];
+    this.anillo = $('#anillo'); this.visor = $('#visor'); this.angulo = 0; this.destino = null; this.arrastre = null;
+    this.figuras = fotos.map(([archivo, texto], i) => {
+      const f = document.createElement('figure'), img = new Image();
+      img.onerror = () => { img.onerror = null; img.src = `https://picsum.photos/seed/fiesta${i}/600/600`; };
+      img.src = `img/${archivo}.jpg`; img.alt = texto;
+      f.append(img); this.anillo.append(f);
+      f.onclick = () => { if (!this.movido) this.abrir(img); };
+      return f;
+    });
+    this.colocar(); addEventListener('resize', () => this.colocar());
+    $('#btnAnt').onclick = () => this.girar(1);
+    $('#btnSig').onclick = () => this.girar(-1);
+    this.visor.onclick = () => this.cerrar();
+    addEventListener('keydown', e => { if (e.key === 'Escape') this.cerrar(); });
+    const esc = $('#escenario');
+    esc.addEventListener('pointerdown', e => { this.arrastre = e.clientX; this.movido = false; });
+    addEventListener('pointermove', e => {
+      if (this.arrastre === null) return;
+      const d = e.clientX - this.arrastre;
+      if (Math.abs(d) > 5) this.movido = true;
+      if (this.movido) { this.angulo += d * .4; this.destino = null; this.arrastre = e.clientX; }
+    });
+    ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => this.arrastre = null));
+  }
+  colocar() {
+    const radio = this.figuras[0].offsetWidth * 1.3;
+    this.figuras.forEach((f, i) => f.style.transform = `rotateY(${i * 45}deg) translateZ(${radio}px)`);
+    this.radio = radio;
+  }
+  girar(dir) { this.destino = (Math.round((this.destino ?? this.angulo) / 45) + dir) * 45; this.pausaHasta = performance.now() + 3000; }
+  animar(ms) {
+    if (this.visor.style.display === 'flex') return;
+    if (this.destino !== null) {
+      this.angulo += (this.destino - this.angulo) * .09;
+      if (Math.abs(this.destino - this.angulo) < .2) { this.angulo = this.destino; this.destino = null; }
+    } else if (this.arrastre === null && !(ms < this.pausaHasta)) this.angulo += .2;
+    this.anillo.style.transform = `translateZ(${-this.radio}px) rotateY(${this.angulo}deg)`;
+  }
+  abrir(img) {
+    const grande = this.visor.querySelector('img');
+    grande.src = img.src; grande.alt = this.visor.querySelector('p').textContent = img.alt;
+    this.visor.style.display = 'flex';
+    if (window.gsap) gsap.fromTo(grande, { scale: .2, rotationY: -90, opacity: 0 }, { scale: 1, rotationY: 0, opacity: 1, duration: .8, ease: 'back.out(1.5)' });
+  }
+  cerrar() { this.visor.style.display = 'none'; }
+}
+
+// ───────── Retos con progreso guardado ─────────
+class ChallengeManager {
+  constructor(audio) {
+    this.audio = audio;
+    this.retos = [['🤗', 'Abrazo de Año Nuevo', 'Da un abrazo sincero a alguien que quieras.'], ['📷', 'Foto familiar', 'Reúne a tu familia y tómense una foto.'],
+                  ['✉️', 'Carta de deseos', 'Escribe tres metas para el 2027.'], ['🥂', 'Brindis', 'Haz un brindis y agradece lo vivido.']];
+    try { this.hechos = new Set(JSON.parse(localStorage.getItem('retos2027')) || []); } catch { this.hechos = new Set(); }
+    $('#btnReiniciar').onclick = () => { this.hechos.clear(); this.guardar(); this.pintar(); };
+    this.pintar();
+  }
+  guardar() { try { localStorage.setItem('retos2027', JSON.stringify([...this.hechos])); } catch { /* almacenamiento bloqueado */ } }
+  pintar() {
+    $('#tarjetas').replaceChildren(...this.retos.map(([icono, titulo, desc], i) => {
+      const d = document.createElement('article'), ok = this.hechos.has(i);
+      d.className = 'tarjeta' + (ok ? ' hecho' : '');
+      d.innerHTML = `<h3>${icono} ${titulo}</h3><p>${desc}</p><button ${ok ? 'disabled' : ''}>${ok ? '✅ Completado' : 'Aceptar Reto'}</button>`;
+      d.querySelector('button').onclick = () => this.aceptar(i);
+      return d;
+    }));
+    const n = this.retos.filter((_, i) => this.hechos.has(i)).length;
+    $('#progreso').textContent = `Has completado ${n} de ${this.retos.length} retos`;
+    $('#relleno').style.width = n / this.retos.length * 100 + '%';
+  }
+  aceptar(i) {
+    this.hechos.add(i); this.guardar(); this.pintar();
+    this.audio.iniciar(); this.audio.ding(); celebrar();
+  }
+}
+
+// ───────── Búsqueda del tesoro ─────────
+class CluesGame {
+  constructor(audio) {
+    this.audio = audio; this.abiertas = 0; this.typed = null;
+    this.pistas = ['Busca donde brillan las luces y cae la nieve: allí empieza todo.',
+      'No está en una caja ni tiene lazo, pero se siente en un abrazo.',
+      'Vive en las fotos que giran: son momentos compartidos.',
+      'Ningún dinero lo compra: es tu tiempo y tu cariño.',
+      'Mírate en el espejo: el tesoro te está mirando.'];
+    this.botones = this.pistas.map((_, i) => {
+      const b = document.createElement('button');
+      b.onclick = () => this.abrir(i);
+      $('#botonesPistas').append(b);
+      return b;
+    });
+    this.pintar();
+  }
+  pintar() {
+    this.botones.forEach((b, i) => {
+      b.disabled = i > this.abiertas;
+      b.className = i < this.abiertas ? 'hecha' : '';
+      b.textContent = `${i < this.abiertas ? '✅' : i === this.abiertas ? '🔓' : '🔒'} Pista ${i + 1}`;
+    });
+  }
+  abrir(i) {
+    const nueva = i === this.abiertas;
+    if (nueva) { this.abiertas++; this.audio.iniciar(); this.audio.desbloqueo(); this.pintar(); }
+    this.typed?.destroy();
+    const terminar = () => {
+      if (this.abiertas === this.pistas.length && $('#secreto').hidden) {
+        $('#secreto').hidden = false; celebrar({ particleCount: 220 });
+        if (window.gsap) gsap.from('#secreto', { scale: 0, duration: 1.4, ease: 'elastic.out(1,.4)' });
+      }
+    };
+    if (window.Typed) this.typed = new Typed('#escrito', { strings: [this.pistas[i]], typeSpeed: 32, onComplete: terminar });
+    else { $('#escrito').textContent = this.pistas[i]; terminar(); }
+  }
+}
+
+// ───────── Escenas Three.js: partículas doradas y árbol ─────────
+function crearRender(caja) {
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  caja.append(r.domElement);
+  return r;
+}
+function iniciarTresD() {
+  if (!window.THREE) return null;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const puntos = (lista, color, size, padre) => {
+    const p = new THREE.Points(new THREE.BufferGeometry().setFromPoints(lista), new THREE.PointsMaterial({ color, size, transparent: true }));
+    padre.add(p); return p;
+  };
+  // Fondo dorado
+  const rf = crearRender($('#fondo')), ef = new THREE.Scene(), cf = new THREE.PerspectiveCamera(60, 1, .1, 100);
+  cf.position.z = 12;
+  const polvo = puntos(Array.from({ length: 450 }, () => V(azar(-18, 18), azar(-12, 12), azar(-10, 5))), 0xffd76a, .07, ef);
+  // Árbol
+  const caja = $('#arbol'), ra = crearRender(caja), ea = new THREE.Scene(), ca = new THREE.PerspectiveCamera(40, 1, .1, 100);
+  ca.position.set(0, .3, 9.2);
+  const arbol = new THREE.Group(); ea.add(arbol);
+  const luz = new THREE.PointLight(0xffffff, .8); luz.position.set(3, 4, 6);
+  const ambiente = new THREE.AmbientLight(0xffffff, .45); ea.add(luz, ambiente);
+  puntos(Array.from({ length: 6000 }, () => {
+    const p = Math.random(), piso = 1 - (p * 7 % 1) * .3, radio = 1.9 * (1 - p) * piso * Math.sqrt(Math.random()), a = azar(0, 7);
+    return V(radio * Math.cos(a), -2.2 + 4.6 * p, radio * Math.sin(a));
+  }), 0x1f9a4c, .09, arbol);
+  const tronco = new THREE.Mesh(new THREE.CylinderGeometry(.25, .3, .6, 16), new THREE.MeshPhongMaterial({ color: 0x5a3418 }));
+  tronco.position.y = -2.5; arbol.add(tronco);
+  const espiral = (p, fase) => { const a = p * Math.PI * 12 + fase, r = 2 * (1 - p) + .08; return V(r * Math.sin(a), -2.1 + 4.5 * p, r * Math.cos(a)); };
+  const colores = [0xffd700, 0xff4040, 0x40c4ff, 0xff7ad9];
+  const luces = colores.map((c, k) => puntos(Array.from({ length: 34 }, (_, n) => espiral((n + k / 4) / 34, 0)), c, .14, arbol));
+  luces.forEach(l => l.material.blending = THREE.AdditiveBlending);
+  const esfera = new THREE.SphereGeometry(.11, 12, 12);
+  for (let i = 0; i < 30; i++) {
+    const b = new THREE.Mesh(esfera, new THREE.MeshPhongMaterial({ color: [0xe0202a, 0xffffff, 0xffb800][i % 3], shininess: 90 }));
+    b.position.copy(espiral(i / 31, 2)); arbol.add(b);
+  }
+  const forma = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, d = i % 2 ? .16 : .38; forma[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); }
+  const estrella = new THREE.Mesh(new THREE.ShapeGeometry(forma), new THREE.MeshBasicMaterial({ color: 0x8a7a45, side: THREE.DoubleSide }));
+  estrella.position.y = 2.65; arbol.add(estrella);
+  const resplandor = new THREE.PointLight(0xffb84d, 0, 10); resplandor.position.set(0, 0, 3); ea.add(resplandor);
+
+  let encendido = false, mouseX = 0;
+  addEventListener('pointermove', e => mouseX = e.clientX / innerWidth - .5);
+  const ajustar = () => {
+    rf.setSize(innerWidth, innerHeight); cf.aspect = innerWidth / innerHeight; cf.updateProjectionMatrix();
+    ra.setSize(caja.clientWidth, caja.clientHeight); ca.aspect = caja.clientWidth / caja.clientHeight; ca.updateProjectionMatrix();
+  };
+  addEventListener('resize', ajustar); ajustar();
+  return {
+    alternarLuces() {
+      encendido = !encendido;
+      estrella.material.color.set(encendido ? 0xffe566 : 0x8a7a45);
+      resplandor.intensity = encendido ? 1.2 : 0;
+      return encendido;
+    },
+    animar(ms) {
+      const s = ms / 1000;
+      polvo.rotation.y = s * .03; polvo.rotation.x = Math.sin(s * .1) * .1;
+      rf.render(ef, cf);
+      if (seccion !== 'navidad') return;
+      arbol.rotation.y += (s * .25 + mouseX * 6 - arbol.rotation.y) * .06;
+      luces.forEach((l, i) => {
+        const pulso = Math.sin(s * 5 + i * 1.6);
+        l.material.opacity = encendido ? .75 + pulso * .25 : .15;
+        l.material.size = encendido ? .27 + pulso * .09 : .09;
+      });
+      ra.render(ea, ca);
+    }
+  };
+}
+
+// ───────── Arranque ─────────
+const audio = new AudioEngine(), nieve = new SnowSystem(), fuegos = new FireworksEngine(audio);
+const carrusel = new MemoryCarousel();
+new ChallengeManager(audio);
+new CluesGame(audio);
+let tresD = null;
+try { tresD = iniciarTresD(); } catch (e) { $('#arbol').textContent = '🎄 Tu navegador no permite gráficos 3D'; }
+
+// Luces del árbol con campanas
+$('#btnLuces').onclick = () => {
+  if (!tresD) return;
+  const on = tresD.alternarLuces();
+  $('#btnLuces').textContent = on ? '🌙 Apagar luces' : '💡 Encender luces';
+  if (on) { audio.iniciar(); audio.campanas(); celebrar({ particleCount: 60, origin: { y: .75 } }); }
+};
+
+// Año Nuevo (abre index.html?probar para ensayar con 10 segundos)
+const meta = new URLSearchParams(location.search).has('probar') ? new Date(Date.now() + 10000) : new Date('2027-01-01T00:00:00');
+new CountdownTimer(meta, () => {
+  $('#reloj').hidden = true; $('#mensaje2027').hidden = false;
+  $('#anio').scrollIntoView();
+  seccion = 'anio';
+  for (let i = 0; i < 10; i++) fuegos.lanzar(innerWidth * (i + .5) / 10, azar(.15, .4) * innerHeight);
+  celebrar({ particleCount: 300, spread: 140, colors: ['#ffd700', '#ffb627', '#fff1b5'] });
+  if (window.gsap) gsap.from('#mensaje2027', { scale: 0, duration: 1.5, ease: 'elastic.out(1,.4)' });
+});
+$('#btnSonido').onclick = () => {
+  if (!audio.iniciar()) return;
+  fuegos.sonido = !fuegos.sonido;
+  $('#btnSonido').textContent = fuegos.sonido ? '🔇 Silenciar' : '🔊 Activar sonido';
+  if (fuegos.sonido) { audio.hum(); audio.boom(); }
+};
+$('#btnLanzar').onclick = () => { for (let i = 0; i < 3; i++) setTimeout(() => fuegos.lanzar(), i * 180); };
+
+// Música por sección o canción propia (nunca las dos a la vez)
+const cancion = $('#cancion');
+$('#btnMusica').onclick = () => { cancion.pause(); $('#btnMusica').classList.toggle('activo', audio.alternarMusica()); };
+$('#btnCancion').onclick = () => {
+  if (!cancion.paused) return cancion.pause();
+  if (audio.musica) $('#btnMusica').click();
+  cancion.play().catch(() => $('#btnCancion').textContent = '⚠ Falta musica.mp3');
+};
+cancion.onplay = () => $('#btnCancion').classList.add('activo');
+cancion.onpause = () => $('#btnCancion').classList.remove('activo');
+
+// Sección visible: menú, ambiente y música
+function activar(id) {
+  if (seccion === 'anio' && id !== 'anio') fuegos.limpiar();
+  seccion = id; audio.paso = 0;
+  $$('header a').forEach(a => a.classList.toggle('activa', a.hash === '#' + id));
+}
+activar('navidad');
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  $$('section').forEach(s => {
+    ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: t => t.isActive && activar(s.id) });
+    if (s.id !== 'navidad') gsap.from(s.querySelector('.contenido'), { y: 70, opacity: 0, duration: .9, scrollTrigger: { trigger: s, start: 'top 70%' } });
+  });
+  gsap.from('#titulo', { scale: .2, y: -80, opacity: 0, duration: 1.8, ease: 'elastic.out(1,.4)' });
+} else {
+  const ojo = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && activar(e.target.id)), { rootMargin: '-50% 0px -50% 0px' });
+  $$('section').forEach(s => ojo.observe(s));
+}
+
+// Un solo bucle de animación
+const lienzo = $('#efectos'), g = lienzo.getContext('2d');
+const medir = () => { lienzo.width = innerWidth; lienzo.height = innerHeight; };
+addEventListener('resize', medir); medir();
+(function bucle(ms = 0) {
+  g.clearRect(0, 0, lienzo.width, lienzo.height);
+  nieve.dibujar(g, ms); fuegos.dibujar(g, ms); carrusel.animar(ms);
+  tresD?.animar(ms);
+  requestAnimationFrame(bucle);
+})();
+</script>
+</body>
+</html>
